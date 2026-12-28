@@ -45,9 +45,8 @@ export default {
   },
   mounted() {
     this.$nextTick(() => {
-      const el = this.$refs.description;
-      if (el) {
-        clamp(el, { clamp: 3 });
+      if (this.description) {
+        clamp(this.$refs.description, { clamp: 3 });
       }
     });
   },

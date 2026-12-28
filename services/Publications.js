@@ -7,17 +7,6 @@ import {
 } from "@/services/Thumbs";
 
 import { Body } from "@/services/Matrix";
-import {
-  attachPublicationFilters,
-  buildPublicationFilterOptions,
-} from "@/services/Filters";
-
-export const sortPublicationsByDate = (publications) =>
-  [...publications].sort((a, b) => {
-    const aDate = a.pageInfo?.date || "1950-01-01";
-    const bDate = b.pageInfo?.date || "1950-01-01";
-    return bDate.localeCompare(aDate);
-  });
 
 export const PublicationOverview = `types: publicationTypes(first: 50){
     edges{
@@ -29,6 +18,7 @@ export const PublicationOverview = `types: publicationTypes(first: 50){
       }
     }
   }
+  
   formats: publicationFormats(first: 50){
     edges{
       node{
@@ -39,6 +29,7 @@ export const PublicationOverview = `types: publicationTypes(first: 50){
       }
     }
   }
+
   taxonomy: sitewideTags(first: 400){
 	  edges{
 	    node{
@@ -49,6 +40,7 @@ export const PublicationOverview = `types: publicationTypes(first: 50){
 	    }
 	  }
 	}
+
 	focus: biennialTaxonomies{
     edges{
       node{
@@ -59,9 +51,8 @@ export const PublicationOverview = `types: publicationTypes(first: 50){
       }
     }
   }
-  publications: publications (
-    first: 400
-  ){
+
+  publications: publications (first: 400){
     edges{
       node{
         ...on Publication{
@@ -70,14 +61,19 @@ export const PublicationOverview = `types: publicationTypes(first: 50){
       }
     }
   }
-`;
+
+  `;
 
 export const Publication = (
   slug
 ) => `publication (id: "${slug}", idType: SLUG) {
   title
   slug
+
+
   ${featImage}
+  
+  
   related{
     relatedPages{
       __typename
@@ -97,6 +93,7 @@ export const Publication = (
     relatedPagesSize
     relatedPagesTitle
   }
+  
   networkRelation{
     associatedNetwork{
       ...on Network{
@@ -108,8 +105,10 @@ export const Publication = (
       }
     }
   }
+
   pageInfo: publicationInfo{
     date
+
     showFeatured: hideFeatured
     featuredMedia{
       featIssuuIframe
@@ -120,7 +119,9 @@ export const Publication = (
         caption
       }
       featVideoFile
+      
       featuredSlides20220816{
+          
         slideImage{
           sourceUrl
           srcSet
@@ -133,8 +134,11 @@ export const Publication = (
             }
           }
         }
+        
       }
+      
     }
+
     previewInfo{
       primaryDescription
       secondaryDescription
@@ -143,20 +147,26 @@ export const Publication = (
         buttonLink
         buttonName
       }
+      
       associatedBiennial{
         ...on Biennial{
           title
           slug
         }
       }
+
       associatedProject{
         ...on Project{
           title
           slug
         }
       }
+
     }
+
+
   }
+
   publicationTypes{
     edges{
       node{
@@ -165,6 +175,7 @@ export const Publication = (
       }
     }
   }
+
   publicationFormats{
     edges{
       node{
@@ -173,6 +184,7 @@ export const Publication = (
       }
     }
   }
+
   sitewideTags{
     edges{
       node{
@@ -181,6 +193,7 @@ export const Publication = (
       }
     }
   }
+
   biennialTaxonomies{
     edges{
       node{
@@ -189,56 +202,7 @@ export const Publication = (
       }
     }
   }
+  
+
   ${Body("Publication")}
 }`;
-
-export const fetchPublicationOverviewPage = async (
-  { $axios, $Req, store, $Check, $CheckA, $moment },
-  { typeSlug = null, paths = null } = {}
-) => {
-  const res = await $axios($Req(PublicationOverview));
-  const data = res.data.data;
-
-  const pages = [
-    { title: "All", path: "/publications" },
-    ...data.types.edges.map((e) => ({
-      title: e.node.name,
-      path: "/publications/type/" + e.node.slug,
-      slug: e.node.slug,
-    })),
-  ];
-
-  if (paths) {
-    store.commit("updatePath", paths);
-  } else {
-    store.commit("updatePath", [
-      { title: "Home", route: "/" },
-      { title: "Publications", route: "/publications" },
-    ]);
-  }
-
-  let publications = data.publications.edges.map((e) => {
-    const pub = attachPublicationFilters(e.node, { $Check, $CheckA, $moment });
-    pub.types =
-      pub.publicationTypes?.edges?.map((edge) => edge.node.slug) || [];
-    return pub;
-  });
-
-  if (typeSlug) {
-    publications = publications.filter((pub) => pub.types.includes(typeSlug));
-  }
-
-  publications = sortPublicationsByDate(publications);
-
-  const filterOptions = buildPublicationFilterOptions(publications, {
-    $Check,
-    $CheckA,
-    $moment,
-  });
-
-  return {
-    pages,
-    publications,
-    ...filterOptions,
-  };
-};

@@ -10,6 +10,7 @@ import {
 } from "@/services/Thumbs";
 
 import { Network100 } from "@/services/Network";
+
 import { Body } from "@/services/Matrix";
 
 export const RecentEvents = `recentEvents: events(
@@ -48,113 +49,56 @@ export const RecentAnnouncements = `recentAnnouncements: announcements(
 export const Biennials = `biennials(
   first: 100
 ){
-  edges{
-    node{
-      title
-      slug
-      featImage{
-        featuredImage {
-          ... on MediaItem {
-            srcSet
-            sizes
-            sourceUrl
-            altText
-            title
-            mediaDetails{
-              sizes{
-                name
-                sourceUrl
-              }
-            }
-          }
-        }
-      }
-      biennialInfo{
-        biennialDescriptionPreview
-        dateRange{
-          startingYear
-          endingYear
-        }
-      }
-      prizeTaxonomies{
-        edges{
-          node{
-            name
-            slug
-          }
-        }
-      }
-      sitewideTags{
-        edges{
-          node{
-            name
-            slug
-          }
-        }
-      }
-    }
-  }
-}`;
-
-export const sortPrizesByStartingYear = (prizes) =>
-  [...prizes].sort((a, b) => {
-    const aY = parseInt(a.prizeInfo?.dateRange?.startingYear ?? 0, 10);
-    const bY = parseInt(b.prizeInfo?.dateRange?.startingYear ?? 0, 10);
-    return bY - aY;
-  });
-
-export const Prizes = `prizes(
-  first: 100
-){
-  edges{
-    node{
-      title
-      slug
-      featImage{
-        featuredImage {
-          ... on MediaItem {
-            srcSet
-            sizes
-            sourceUrl
-            altText
-            title
-            mediaDetails{
-              sizes{
-                name
-                sourceUrl
-              }
-            }
-          }
-        }
-      }
-      prizeInfo{
+    edges{
+      node{
         title
-        prizeDescriptionPreview
-        dateRange{
-          startingYear
-          endingYear
+        slug
+        featImage{
+          featuredImage {
+            ... on MediaItem {
+              srcSet
+              sizes
+              sourceUrl
+              altText
+              title
+              mediaDetails{
+                sizes{
+                  name
+                  sourceUrl
+                }
+              }
+            }
+          }
+        }
+        biennialInfo{
+          biennialDescriptionPreview
+          dateRange{
+            startingYear
+            endingYear
+          }
         }
       }
     }
-  }
-}`;
+  }`;
 
 export const Home = `
 ${RecentEvents}
 ${RecentExhibitions}
 ${RecentAnnouncements}
 ${Biennials}
-${Prizes}
 ${Network100}
 
 acfOptions: acfOptions {
+
   homepage {
     previewSections{
       __typename
+
       ...on AcfOptions_Homepage_PreviewSections_HomepageMarquee{
         marqueeContent
         homepageMarqueeSpeed
       }
+
       ... on AcfOptions_Homepage_PreviewSections_HomepageGallery {
         homepageGallery {
           ${EventThumb}
@@ -194,6 +138,7 @@ acfOptions: acfOptions {
           }
         }
       }
+
       ...on AcfOptions_Homepage_PreviewSections_NetworkPreview{
        __typename
         networkPreviewGroup{
@@ -201,12 +146,15 @@ acfOptions: acfOptions {
           show
         }
       }
+
       ...on AcfOptions_Homepage_PreviewSections_HomepageText{
         text
       }
+
       ...on AcfOptions_Homepage_PreviewSections_BiennialFocus{
         biennialTitle
       }
+
       ... on AcfOptions_Homepage_PreviewSections_Current {
         cardSize
         current {
@@ -216,6 +164,7 @@ acfOptions: acfOptions {
           }
         }
       }
+
       ... on AcfOptions_Homepage_PreviewSections_Upcoming {
         cardSize
         upcoming {
@@ -230,13 +179,17 @@ acfOptions: acfOptions {
         }
       }
     }
+
+
     gallery {
       __typename
       ${ExhibitionThumb}
       ${EventThumb}
       ${PublicationThumb}
     }
+
   }
+
 }`;
 
 /*
@@ -354,9 +307,11 @@ export const AllPages = `pages(first: 20) {
     node {
       title
       slug
+
       pageIntroduction{
         introductionText
       }
+
       gradient{
         gradientPicker{
           ...on Gradient{
@@ -369,13 +324,13 @@ export const AllPages = `pages(first: 20) {
           }
         }
       }
+
       ${Body("Page")}
+
       fellows {
         currentFellows {
           title
           titleSlug
-          description
-          disableCurrent
           cfellows {
             ... on Network {
               __typename

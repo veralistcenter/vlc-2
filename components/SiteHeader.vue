@@ -1,5 +1,5 @@
 <template>
-  <header class="site_header no-print">
+  <header class="site_header">
     <nav class="menu_header grid grid--sans">
       <button
         @click="showMenu = !showMenu"

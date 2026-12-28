@@ -74,7 +74,7 @@
         </ul>
 
         <section
-          class="fs--regular mb--1 no-print"
+          class="fs--regular mb--1"
           v-if="
             $Check(post.pageInfo.previewInfo.button) &&
             $Check(post.pageInfo.previewInfo.button.buttonLink)
@@ -95,13 +95,12 @@
         ></section>
 
         <BiennialLink
-          class="mt--2 no-print"
+          class="mt--2"
           v-if="$CheckA(post.pageInfo.previewInfo.associatedBiennial)"
           :biennials="post.pageInfo.previewInfo.associatedBiennial"
         />
 
         <ProjectLink
-          class="no-print"
           :class="
             $CheckA(post.pageInfo.previewInfo.associatedBiennial)
               ? 'mt--1'
