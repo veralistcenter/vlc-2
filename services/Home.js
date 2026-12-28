@@ -76,14 +76,6 @@ export const Biennials = `biennials(
           endingYear
         }
       }
-      prizeTaxonomies{
-        edges{
-          node{
-            name
-            slug
-          }
-        }
-      }
       sitewideTags{
         edges{
           node{
