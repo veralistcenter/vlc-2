@@ -1,26 +1,63 @@
 <template>
-  <section class="grid mt--1">
-    <component
-      class="col col--tile mb--2"
-      :class="colWidth"
-      v-for="(post, i) in posts"
-      v-if="$Check(post)"
-      :key="post.__typename + '__' + i"
-      :is="postType(post.__typename)"
-      :event="post"
-      :exhibition="post"
-      :announcement="post"
-      :network="post"
-      :pub="post"
-    />
+  <section class="mt--1">
+    <div class="stagger-items" :class="{ 'stagger-items--visible': visible }">
+      <div ref="observeTarget" class="stagger-sentinel" aria-hidden="true" />
+      <div class="grid">
+        <component
+          v-for="(post, i) in posts"
+          v-if="$Check(post) && ((!showAll && i < 8) || showAll)"
+          :key="post.__typename + '__' + i"
+          class="stagger-item col col--tile mb--2"
+          :class="colWidth"
+          :style="{ '--stagger': i * 0.06 + 's' }"
+          :is="postType(post.__typename)"
+          :event="post"
+          :exhibition="post"
+          :announcement="post"
+          :network="post"
+          :pub="post"
+        />
+      </div>
+    </div>
+
+    <div
+      v-if="!showAll"
+      class="section_inset mb--2 mt--1 fs--regular center caps"
+      @click="showAll = true"
+    >
+      <button class="btn--full">View All</button>
+    </div>
   </section>
 </template>
 
 <script>
+import { createIntersectionObserverMixin } from "@/mixins/intersectionObserver";
+
 export default {
+  mixins: [
+    createIntersectionObserverMixin({ ref: "observeTarget", key: "visible" }),
+  ],
   props: {
     size: String,
     posts: Array,
+    enableShowAll: Boolean,
+  },
+  data() {
+    return {
+      showAll: true,
+    };
+  },
+  created() {
+    if (this.enableShowAll) {
+      this.showAll = false;
+    }
+  },
+  watch: {
+    posts() {
+      if (!this.visible) {
+        this.$observeWhenVisible();
+      }
+    },
   },
   computed: {
     colWidth() {
@@ -52,9 +89,6 @@ export default {
 </script>
 
 <style>
-.thumb {
-}
-
 @media screen and (any-hover) {
   .thumb img {
     transition: filter 0.1s ease-in-out;
@@ -67,7 +101,8 @@ export default {
   .thumb h1,
   .thumb h2,
   .thumb h3,
-  .thumb h4 {
+  .thumb h4,
+  .thumb h5 {
     transition: color 0.1s ease-in-out;
   }
 
@@ -75,7 +110,8 @@ export default {
   .thumb:hover h1,
   .thumb:hover h2,
   .thumb:hover h3,
-  .thumb:hover h4:not(.thumb_time) {
+  .thumb:hover h4:not(.thumb_time),
+  .thumb:hover h5 {
     color: var(--lg_text);
   }
 }

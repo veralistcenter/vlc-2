@@ -1,49 +1,64 @@
 <template>
-	<main class="page pt--8">
-		<SiteSubnav :pages="[]" />
-		<BiennialList :biennials="biennials" />
-	</main>
+  <main class="page pt--8">
+    <SiteSubnav :pages="[]" />
+
+    <BiennialList :biennials="biennials" />
+  </main>
 </template>
 
 <script>
-	
-	import { Biennials } from '@/services/Home'
+import { Biennials } from "@/services/Home";
 
-	export default{
-		head(){
-			return this.$metatags({title: 'Focus Theme'})
-		},
-		computed: {
-			biennials(){ 
-				return []
-				.concat(this.focus.biennials.edges.map(e => e.node))
-				.sort((a, b) => {
-					const aY = a.biennialInfo.dateRange.startingYear
-					const bY = b.biennialInfo.dateRange.startingYear
+export default {
+  head() {
+    return this.$metatags({ title: "Focus Theme" });
+  },
+  data() {
+    return {
+      filters: [],
+    };
+  },
+  methods: {
+    setNewFilters(filters) {
+      this.filters = filters;
+    },
+  },
+  computed: {
+    biennials() {
+      return []
+        .concat(this.focus.biennials.edges.map((e) => e.node))
+        .sort((a, b) => {
+          const aY = a.biennialInfo.dateRange.startingYear;
+          const bY = b.biennialInfo.dateRange.startingYear;
 
-					return parseInt(bY) - parseInt(aY)
+          return parseInt(bY) - parseInt(aY);
+        });
+    },
+  },
+  async asyncData({ $axios, $Req, store }) {
+    const query = Biennials;
 
-				})
-			}
-		},
+    try {
+      const res = await $axios($Req(query));
 
-		async asyncData({ $axios, $Req, store }){
-    const query = Biennials
+      store.commit("updatePath", [
+        { title: "Home", route: "/" },
+        { title: "Focus Theme", route: "/focus-theme" },
+      ]);
 
-      try{
-        const res = await $axios($Req(query))
-        
-        store.commit('updatePath', [
-        	{title: 'Home', route: '/'},
-        	{title: 'Focus Theme', route: '/focus-theme'}
-        ])
+      let biennials = res.data.data.biennials.edges.map((e) => {
+        let biennial = e.node;
 
-        return { focus: res.data.data }
+        return biennial;
+      });
 
-      }catch(e){
-        return { focus: e }
-      }
-  }
-	}
-
+      return {
+        biennials,
+      };
+    } catch (e) {
+      console.error("error", e);
+      return { focus: e };
+    }
+  },
+};
 </script>
