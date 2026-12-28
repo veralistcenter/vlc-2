@@ -38,7 +38,7 @@ export default {
 
   computed: {
     homepage() {
-      return this.home?.acfOptions?.homepage;
+      return this.home.acfOptions.homepage;
     },
     recentEvents() {
       return [].concat(this.home.recentEvents.edges.map((e) => e.node));
@@ -135,16 +135,14 @@ export default {
     },
   },
 
-  async asyncData({ $axios, $Req, error }) {
+  async asyncData({ $axios, $Req }) {
+    const query = Home;
+
     try {
-      const res = await $axios($Req(Home));
-      const home = res?.data?.data;
-      if (!home?.acfOptions) {
-        return error({ statusCode: 502, message: "Homepage data unavailable" });
-      }
-      return { home };
+      const res = await $axios($Req(query));
+      return { home: res.data.data };
     } catch (e) {
-      return error({ statusCode: 502, message: e.message });
+      return { home: e };
     }
   },
 };
