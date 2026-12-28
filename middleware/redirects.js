@@ -1,8 +1,5 @@
 export default function ({ app, route, params, path, query, redirect, store }) {
   const currentPath = route.path;
-  const pathArray = currentPath.split("/");
-
-  console.log(currentPath);
 
   if (
     currentPath.includes(
